@@ -149,6 +149,11 @@ dotnet build
 dotnet nuget locals all --clear
 ```
 
+## Usage
+
+### Login with admin account admin / admin123
+### Make employees then users and connect users with employees in admin panel
+
 ## 📄 License
 
 This project is created for educational purposes.
