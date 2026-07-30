@@ -10,21 +10,35 @@
                 <h4 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Apply for Leave</h4>
             </div>
             <div class="card-body">
-                <form asp-action="Apply" method="post">
+                <form asp-action="Apply" method="post" id="leaveRequestForm">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
                     <div class="row g-3">
+                        <!-- Employee Selection -->
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label asp-for="EmployeeId" class="form-label">
+                                <label class="form-label">
                                     <i class="bi bi-person me-1"></i>Employee
                                 </label>
-                                <select asp-for="EmployeeId" class="form-select" asp-items="Model.Employees">
-                                    <option value="">-- Select Employee --</option>
-                                </select>
-                                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                                @if (Model.IsEmployeeRestricted)
+                                {
+                                    <!-- For Employee: Show as read-only text -->
+                                    <input type="hidden" asp-for="EmployeeId" />
+                                    <input type="text" class="form-control bg-light"
+                                           value="@Model.EmployeeName" readonly />
+                                }
+                                else
+                                {
+                                    <!-- For Admin/Manager: Show dropdown -->
+                                    <select asp-for="EmployeeId" class="form-select" asp-items="Model.Employees">
+                                        <option value="">-- Select Employee --</option>
+                                    </select>
+                                    <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                                }
                             </div>
                         </div>
+
+                        <!-- Leave Type Selection -->
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label asp-for="LeaveTypeId" class="form-label">
@@ -36,30 +50,48 @@
                                 <span asp-validation-for="LeaveTypeId" class="text-danger"></span>
                             </div>
                         </div>
+
+                        <!-- Start Date -->
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label asp-for="StartDate" class="form-label">
                                     <i class="bi bi-calendar-check me-1"></i>Start Date
                                 </label>
-                                <input asp-for="StartDate" class="form-control" type="date" />
+                                <input asp-for="StartDate" class="form-control" type="date"
+                                       min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                       value="@Model.StartDate.ToString("yyyy-MM-dd")" />
                                 <span asp-validation-for="StartDate" class="text-danger"></span>
                             </div>
                         </div>
+
+                        <!-- End Date -->
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label asp-for="EndDate" class="form-label">
                                     <i class="bi bi-calendar-x me-1"></i>End Date
                                 </label>
-                                <input asp-for="EndDate" class="form-control" type="date" />
+                                <input asp-for="EndDate" class="form-control" type="date"
+                                       min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                       value="@Model.EndDate.ToString("yyyy-MM-dd")" />
                                 <span asp-validation-for="EndDate" class="text-danger"></span>
                             </div>
                         </div>
+
+                        <!-- Days Count Preview -->
+                        <div class="col-12">
+                            <div id="daysPreview" class="alert alert-light d-none">
+                                <i class="bi bi-calculator me-2"></i>
+                                <span id="daysCount"></span>
+                            </div>
+                        </div>
+
+                        <!-- Reason -->
                         <div class="col-12">
                             <div class="mb-3">
                                 <label asp-for="Reason" class="form-label">
                                     <i class="bi bi-chat-text me-1"></i>Reason for Leave
                                 </label>
-                                <textarea asp-for="Reason" class="form-control" rows="4" 
+                                <textarea asp-for="Reason" class="form-control" rows="4"
                                           placeholder="Please provide a detailed reason for your leave request..."></textarea>
                                 <span asp-validation-for="Reason" class="text-danger"></span>
                             </div>
@@ -74,6 +106,7 @@
                             <li>End date must be after or equal to start date</li>
                             <li>You cannot submit overlapping leave requests</li>
                             <li>Maximum days will be validated based on leave type</li>
+                            <li>Weekends (Saturday & Sunday) are not counted as leave days</li>
                         </ul>
                     </div>
 
@@ -92,12 +125,66 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
     <script>
-        $(document).ready(function() {
-            // Set minimum date for start date
+        $(document).ready(function () {
+            // Set minimum date for date inputs
             var today = new Date().toISOString().split('T')[0];
             $('#StartDate').attr('min', today);
-        });
+
+            // Update EndDate min when StartDate changes
+            $('#StartDate').on('change', function () {
+                var startDate = $(this).val();
+                $('#EndDate').attr('min', startDate);
+                if ($('#EndDate').val() && $('#EndDate').val() < startDate) {
+                    $('#EndDate').val(startDate);
+                }
+                calculateDays();
+            });
+
+            // Calculate days when EndDate changes
+            $('#EndDate').on('change', function () {
+                calculateDays();
+            });
+
+            // Calculate working days between dates
+            function calculateDays() {
+                var startDate = new Date($('#StartDate').val());
+                var endDate = new Date($('#EndDate').val());
+
+                if (startDate && endDate && endDate >= startDate) {
+                    var workingDays = 0;
+                    var currentDate = new Date(startDate);
+
+                    while (currentDate <= endDate) {
+                        // Skip weekends (0 = Sunday, 6 = Saturday)
+                        if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6) {
+                            workingDays++;
+                        }
+                        currentDate.setDate(currentDate.getDate() + 1);
+                    }
+
+                    $('#daysCount').html('<strong>' + workingDays + ' working day(s)</strong> requested');
+                    $('#daysPreview').removeClass('d-none');
+                } else {
+                    $('#daysPreview').addClass('d-none');
+                }
+            }
+
+            // Calculate on page load if dates are set
+            if ($('#StartDate').val() && $('#EndDate').val()) {
+                calculateDays();
+            }
+
+            // Ensure hidden field is set for restricted employees
+            @if (Model.IsEmployeeRestricted)
+                {
+                    <text>
+                            console.log('Employee selection restricted to: ' + '@Model.EmployeeName');
+                    </text>
+            }
+                });
     </script>
 }

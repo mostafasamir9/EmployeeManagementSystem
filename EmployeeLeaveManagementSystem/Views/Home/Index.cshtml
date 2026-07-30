@@ -3,159 +3,404 @@
     ViewData["Title"] = "Dashboard";
 }
 
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h2 class="mb-1"><i class="bi bi-speedometer2 text-primary"></i> Dashboard</h2>
-                <p class="text-muted mb-0">
-                    Welcome, @User.FindFirst("FullName")?.Value
-                    <span class="badge @(User.IsInRole("Admin") ? "bg-danger" : User.IsInRole("Manager") ? "bg-warning text-dark" : "bg-info") ms-1">
-                        @(User.IsInRole("Admin") ? "Administrator" : User.IsInRole("Manager") ? "Manager" : "Employee")
-                    </span>
-                </p>
+<!-- Welcome Section -->
+<div class="welcome-section mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center">
+                <div class="welcome-avatar me-3">
+                    <div class="avatar-circle-lg">
+                        @User.FindFirst("FullName")?.Value?.Substring(0, 1).ToUpper()
+                    </div>
+                </div>
+                <div>
+                    <h2 class="mb-1 fw-bold">Welcome back, @User.FindFirst("FullName")?.Value!</h2>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        @DateTime.Now.ToString("dddd, MMMM dd, yyyy")
+                        <span class="mx-2">|</span>
+                        <span class="badge @(User.IsInRole("Admin") ? "bg-danger" : User.IsInRole("Manager") ? "bg-warning text-dark" : "bg-info")">
+                            <i class="bi bi-shield-fill me-1"></i>
+                            @(User.IsInRole("Admin") ? "Administrator" : User.IsInRole("Manager") ? "Manager" : "Employee")
+                        </span>
+                    </p>
+                </div>
             </div>
-            <div>
-                <a asp-controller="LeaveRequest" asp-action="Apply" class="btn btn-primary">
-                    <i class="bi bi-plus-circle me-1"></i>Apply for Leave
-                </a>
-            </div>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a asp-controller="LeaveRequest" asp-action="Apply" class="btn btn-primary btn-lg shadow-sm">
+                <i class="bi bi-plus-circle me-2"></i>Apply for Leave
+            </a>
         </div>
     </div>
 </div>
 
-<!-- Role-Specific Quick Actions -->
+@if (User.IsInRole("Manager") || User.IsInRole("Admin"))
+{
+<!-- Quick Stats Row 1 -->
 <div class="row g-3 mb-4">
-    <!-- Employee Actions -->
-    <div class="col-md-4">
-        <div class="card shadow h-100">
-            <div class="card-header bg-info text-white">
-                <h5 class="mb-0"><i class="bi bi-person me-2"></i>My Actions</h5>
-            </div>
-            <div class="card-body">
-                <div class="d-grid gap-2">
-                    <a asp-controller="LeaveRequest" asp-action="Apply" class="btn btn-outline-primary">
-                        <i class="bi bi-calendar-plus me-1"></i>Apply for Leave
-                    </a>
-                    <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-outline-info">
-                        <i class="bi bi-list me-1"></i>My Leave Requests
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Manager Actions - Only visible to Managers and Admins -->
-    @if (User.IsInRole("Manager") || User.IsInRole("Admin"))
-    {
-        <div class="col-md-4">
-            <div class="card shadow h-100">
-                <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0"><i class="bi bi-check2-square me-2"></i>Manager Actions</h5>
-                </div>
-                <div class="card-body">
-                    <div class="d-grid gap-2">
-                        <a asp-controller="LeaveRequest" asp-action="Approvals" class="btn btn-outline-warning">
-                            <i class="bi bi-hourglass-split me-1"></i>Pending Approvals
-                            @if (Model.PendingRequests > 0)
-                            {
-                                <span class="badge bg-danger ms-1">@Model.PendingRequests</span>
-                            }
-                        </a>
-                        <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-outline-info">
-                            <i class="bi bi-list me-1"></i>All Requests
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-
-    <!-- Admin Actions - Only visible to Admins -->
+    <!-- Total Employees - Admin Only -->
     @if (User.IsInRole("Admin"))
     {
-        <div class="col-md-4">
-            <div class="card shadow h-100">
-                <div class="card-header bg-danger text-white">
-                    <h5 class="mb-0"><i class="bi bi-shield me-2"></i>Admin Actions</h5>
-                </div>
-                <div class="card-body">
-                    <div class="d-grid gap-2">
-                        <a asp-controller="Employee" asp-action="Create" class="btn btn-outline-danger">
-                            <i class="bi bi-person-plus me-1"></i>Add Employee
-                        </a>
-                        <a asp-controller="LeaveType" asp-action="Create" class="btn btn-outline-danger">
-                            <i class="bi bi-plus-circle me-1"></i>Add Leave Type
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-</div>
-
-<!-- Statistics Cards - Role specific -->
-<div class="row g-4 mb-4">
-    <!-- Common stats for all users -->
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card bg-primary text-white h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title mb-2">Total Employees</h6>
-                        <h2 class="mb-0 display-6">@Model.TotalEmployees</h2>
-                    </div>
-                    <i class="bi bi-people stat-icon"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Only show pending count to Managers/Admins -->
-    @if (User.IsInRole("Manager") || User.IsInRole("Admin"))
-    {
         <div class="col-xl-3 col-md-6">
-            <div class="card stat-card bg-warning text-dark h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-2">Pending Approvals</h6>
-                            <h2 class="mb-0 display-6">@Model.PendingRequests</h2>
-                        </div>
-                        <i class="bi bi-hourglass-split stat-icon"></i>
-                    </div>
+            <div class="stat-card-enhanced bg-gradient-primary text-white">
+                <div class="stat-icon-wrapper">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value">@Model.TotalEmployees</h3>
+                    <p class="stat-label">Total Employees</p>
+                </div>
+                <div class="stat-trend">
+                    <i class="bi bi-building"></i> Organization
                 </div>
             </div>
         </div>
     }
 
-    <!-- Show approved/rejected stats -->
+    <!-- Total Requests - All Users -->
     <div class="col-xl-3 col-md-6">
-        <div class="card stat-card bg-success text-white h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title mb-2">Approved</h6>
-                        <h2 class="mb-0 display-6">@Model.ApprovedRequests</h2>
-                    </div>
-                    <i class="bi bi-check-circle stat-icon"></i>
-                </div>
+        <div class="stat-card-enhanced bg-gradient-info text-white">
+            <div class="stat-icon-wrapper">
+                <i class="bi bi-file-text-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-value">@Model.TotalLeaveRequests</h3>
+                <p class="stat-label">Total Requests</p>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-calendar-check"></i> All Time
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card bg-danger text-white h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title mb-2">Rejected</h6>
-                        <h2 class="mb-0 display-6">@Model.RejectedRequests</h2>
-                    </div>
-                    <i class="bi bi-x-circle stat-icon"></i>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card-enhanced bg-gradient-warning text-white">
+                <div class="stat-icon-wrapper">
+                    <i class="bi bi-hourglass-split"></i>
                 </div>
+                <div class="stat-content">
+                    <h3 class="stat-value">@Model.PendingRequests</h3>
+                    <p class="stat-label">Pending Approvals</p>
+                </div>
+                <div class="stat-trend">
+                    <i class="bi bi-exclamation-circle"></i> Needs Action
+                </div>
+            </div>
+        </div>
+
+
+    <!-- Approved - All Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card-enhanced bg-gradient-success text-white">
+            <div class="stat-icon-wrapper">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-value">@Model.ApprovedRequests</h3>
+                <p class="stat-label">Approved</p>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-check2"></i> Completed
             </div>
         </div>
     </div>
 </div>
 
-<!-- Rest of the dashboard content -->
+<!-- Quick Stats Row 2 -->
+<div class="row g-3 mb-4">
+    <!-- My Requests - All Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card-enhanced bg-gradient-primary text-white">
+            <div class="stat-icon-wrapper">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-value">@Model.TotalLeaveRequests</h3>
+                <p class="stat-label">My Requests</p>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-person"></i> Personal
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejected - All Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card-enhanced bg-gradient-danger text-white">
+            <div class="stat-icon-wrapper">
+                <i class="bi bi-x-circle-fill"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-value">@Model.RejectedRequests</h3>
+                <p class="stat-label">Rejected</p>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-arrow-down-circle"></i> Declined
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Year - All Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card-enhanced bg-gradient-success text-white">
+            <div class="stat-icon-wrapper">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-value">@DateTime.Now.Year</h3>
+                <p class="stat-label">Current Year</p>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-calendar3"></i> Active
+            </div>
+        </div>
+    </div>
+</div>
+}
+<!-- Main Content Row -->
+<div class="row g-4">
+    <!-- Left Column -->
+    <div class="col-lg-8">
+        <!-- Quick Actions Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="action-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="action-icon bg-primary bg-opacity-10 text-primary mb-3">
+                            <i class="bi bi-calendar-plus"></i>
+                        </div>
+                        <h6 class="fw-bold">Apply Leave</h6>
+                        <p class="text-muted small">Submit a new leave request</p>
+                        <a asp-controller="LeaveRequest" asp-action="Apply" class="btn btn-primary btn-sm stretched-link">
+                            Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="action-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="action-icon bg-info bg-opacity-10 text-info mb-3">
+                            <i class="bi bi-list-check"></i>
+                        </div>
+                        <h6 class="fw-bold">My Requests</h6>
+                        <p class="text-muted small">View your leave history</p>
+                        <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-info btn-sm stretched-link">
+                            View All
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            @if (User.IsInRole("Manager") || User.IsInRole("Admin"))
+            {
+                <div class="col-md-4">
+                    <div class="action-card card border-0 shadow-sm h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="action-icon bg-warning bg-opacity-10 text-warning mb-3">
+                                <i class="bi bi-check2-square"></i>
+                            </div>
+                            <h6 class="fw-bold">Approvals</h6>
+                            <p class="text-muted small">Review pending requests</p>
+                            <a asp-controller="LeaveRequest" asp-action="Approvals" class="btn btn-warning btn-sm stretched-link">
+                                Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-4">
+                    <div class="action-card card border-0 shadow-sm h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="action-icon bg-success bg-opacity-10 text-success mb-3">
+                                <i class="bi bi-graph-up"></i>
+                            </div>
+                            <h6 class="fw-bold">Leave History</h6>
+                            <p class="text-muted small">Track your leave usage</p>
+                            <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-success btn-sm stretched-link">
+                                View History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Recent Activity & Pending Approvals - Manager/Admin Only -->
+        @if (User.IsInRole("Manager") || User.IsInRole("Admin"))
+        {
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-clock-history text-primary me-2"></i>Recent Leave Requests
+                    </h5>
+                    <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                        View All <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.RecentRequests != null && Model.RecentRequests.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Employee</th>
+                                        <th>Leave Type</th>
+                                        <th>Duration</th>
+                                        <th>Days</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var request in Model.RecentRequests)
+                                    {
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-circle-sm me-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                        @request.EmployeeName?.Substring(0, 1).ToUpper()
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-semibold">@request.EmployeeName</div>
+                                                        <small class="text-muted">@request.Department</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark">@request.LeaveTypeName</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    @request.StartDate.ToString("MMM dd") - @request.EndDate.ToString("MMM dd")
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold">@request.TotalDays</span>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var (statusIcon, statusColor) = request.Status switch
+                                                    {
+                                                        EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved => ("check-circle-fill", "success"),
+                                                        EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Rejected => ("x-circle-fill", "danger"),
+                                                        _ => ("hourglass-split", "warning")
+                                                    };
+                                                }
+                                                <span class="badge bg-@statusColor bg-opacity-10 text-@statusColor">
+                                                    <i class="bi bi-@statusIcon me-1"></i>@request.Status
+                                                </span>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <a asp-controller="LeaveRequest" asp-action="Details" asp-route-id="@request.Id"
+                                                   class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <p class="text-muted mt-2">No recent leave requests</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-hourglass-split text-warning me-2"></i>Pending Approvals
+                    </h5>
+                    <a asp-controller="LeaveRequest" asp-action="Approvals" class="btn btn-warning btn-sm">
+                        Review All <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.RecentRequests != null && Model.RecentRequests.Any(r => r.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Pending))
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var request in Model.RecentRequests.Where(r => r.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Pending).Take(5))
+                            {
+                                <div class="list-group-item border-0 px-4 py-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-semibold">@request.EmployeeName</div>
+                                            <small class="text-muted">
+                                                @request.LeaveTypeName • @request.TotalDays days •
+                                                @request.StartDate.ToString("MMM dd") - @request.EndDate.ToString("MMM dd")
+                                            </small>
+                                        </div>
+                                        <div class="btn-group">
+                                            <a asp-controller="LeaveRequest" asp-action="Approve" asp-route-id="@request.Id"
+                                               class="btn btn-success btn-sm">
+                                                <i class="bi bi-check-lg me-1"></i>Approve
+                                            </a>
+                                            <a asp-controller="LeaveRequest" asp-action="Reject" asp-route-id="@request.Id"
+                                               class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-x-lg"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="bi bi-check-circle text-success display-4"></i>
+                            <p class="text-muted mt-2">No pending approvals</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Right Column - Sidebar -->
+    <div class="col-lg-4">
+       
+        <!-- Quick Links -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-link-45deg text-success me-2"></i>Quick Links
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a asp-controller="LeaveRequest" asp-action="Apply" class="list-group-item list-group-item-action border-0 px-4 py-3">
+                        <i class="bi bi-calendar-plus text-primary me-2"></i>Apply for Leave
+                        <i class="bi bi-chevron-right float-end text-muted"></i>
+                    </a>
+                    <a asp-controller="LeaveRequest" asp-action="Index" class="list-group-item list-group-item-action border-0 px-4 py-3">
+                        <i class="bi bi-list-check text-info me-2"></i>My Leave Requests
+                        <i class="bi bi-chevron-right float-end text-muted"></i>
+                    </a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Employee" asp-action="Index" class="list-group-item list-group-item-action border-0 px-4 py-3">
+                            <i class="bi bi-people-fill text-success me-2"></i>Manage Employees
+                            <i class="bi bi-chevron-right float-end text-muted"></i>
+                        </a>
+                        <a asp-controller="User" asp-action="Index" class="list-group-item list-group-item-action border-0 px-4 py-3">
+                            <i class="bi bi-person-badge text-warning me-2"></i>Manage Users
+                            <i class="bi bi-chevron-right float-end text-muted"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

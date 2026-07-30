@@ -25,52 +25,6 @@ namespace EmployeeLeaveManagementSystem.Web.Controllers
             _leaveTypeService = leaveTypeService;
         }
 
-        // GET: LeaveRequest with filters
-        public async Task<IActionResult> Index(string? statusFilter, int? employeeFilter, int? leaveTypeFilter, DateTime? startDate, DateTime? endDate)
-        {
-            // Get all leave requests
-            var result = await _leaveRequestService.GetAllLeaveRequestsAsync();
-            var leaveRequests = result.IsSuccess ? result.Data!.ToList() : new List<LeaveRequestDto>();
-
-            // Apply filters
-            if (!string.IsNullOrEmpty(statusFilter) && Enum.TryParse<LeaveStatus>(statusFilter, out var status))
-            {
-                leaveRequests = leaveRequests.Where(l => l.Status == status).ToList();
-            }
-
-            if (employeeFilter.HasValue && employeeFilter.Value > 0)
-            {
-                leaveRequests = leaveRequests.Where(l => l.EmployeeId == employeeFilter.Value).ToList();
-            }
-
-            if (leaveTypeFilter.HasValue && leaveTypeFilter.Value > 0)
-            {
-                leaveRequests = leaveRequests.Where(l => l.LeaveTypeId == leaveTypeFilter.Value).ToList();
-            }
-
-            if (startDate.HasValue)
-            {
-                leaveRequests = leaveRequests.Where(l => l.StartDate >= startDate.Value).ToList();
-            }
-
-            if (endDate.HasValue)
-            {
-                leaveRequests = leaveRequests.Where(l => l.EndDate <= endDate.Value).ToList();
-            }
-
-            // Populate filter dropdowns
-            await PopulateFilterDropdowns();
-
-            // Keep filter values for the view
-            ViewBag.StatusFilter = statusFilter;
-            ViewBag.EmployeeFilter = employeeFilter;
-            ViewBag.LeaveTypeFilter = leaveTypeFilter;
-            ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
-            ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
-
-            return View(leaveRequests);
-        }
-
         // POST: LeaveRequest/Filter (AJAX)
         [HttpPost]
         public async Task<IActionResult> Filter(string statusFilter, int? employeeFilter, int? leaveTypeFilter, string startDate, string endDate)
@@ -143,11 +97,47 @@ namespace EmployeeLeaveManagementSystem.Web.Controllers
             return View(result.Data);
         }
 
-        // GET: LeaveRequest/Apply
+        // GET: LeaveRequest/Apply - Employee selection restricted to current user
         public async Task<IActionResult> Apply()
         {
+            var currentUserId = GetCurrentUserId();
+            var currentUserRole = GetCurrentUserRole();
+
             var viewModel = new LeaveRequestViewModel();
-            await PopulateDropdownsAsync(viewModel);
+
+            // Get current user's employee record
+            var userResult = await _employeeService.GetEmployeeByUserIdAsync(currentUserId);
+
+            if (userResult.IsSuccess && userResult.Data != null)
+            {
+                var currentEmployee = userResult.Data;
+
+                // ALWAYS set the employee ID to current user
+                viewModel.EmployeeId = currentEmployee.Id;
+                viewModel.EmployeeName = currentEmployee.EmployeeName;
+                viewModel.IsEmployeeRestricted = true;
+            }
+            else
+            {
+                SetErrorMessage("Employee record not found. Please contact administrator.");
+                return RedirectToAction("Index");
+            }
+
+            // Admin and Manager can select any employee, Employee is restricted
+            if (currentUserRole == "Admin")
+            {
+                viewModel.IsEmployeeRestricted = false;
+                await PopulateAllEmployeesDropdown(viewModel);
+            }
+            else
+            {
+                // For employee: populate with only themselves and set as selected
+                viewModel.IsEmployeeRestricted = true;
+                await PopulateRestrictedEmployeeDropdown(viewModel);
+            }
+
+            await PopulateLeaveTypesDropdown(viewModel);
+
             return View(viewModel);
         }
 
@@ -156,9 +146,25 @@ namespace EmployeeLeaveManagementSystem.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Apply(LeaveRequestViewModel viewModel)
         {
+            var currentUserId = GetCurrentUserId();
+            var currentUserRole = GetCurrentUserRole();
+
+            // ALWAYS force employee ID to current user if not admin/manager
+            if (currentUserRole != "Admin" && currentUserRole != "Manager")
+            {
+                var userResult = await _employeeService.GetEmployeeByUserIdAsync(currentUserId);
+                if (userResult.IsSuccess && userResult.Data != null)
+                {
+                    viewModel.EmployeeId = userResult.Data.Id;
+                }
+            }
+
+            // Remove EmployeeId from ModelState validation since we're setting it programmatically
+            ModelState.Remove("EmployeeId");
+
             if (!ModelState.IsValid)
             {
-                await PopulateDropdownsAsync(viewModel);
+                await PopulateDropdownsForValidation(viewModel, currentUserRole);
                 return View(viewModel);
             }
 
@@ -182,8 +188,53 @@ namespace EmployeeLeaveManagementSystem.Web.Controllers
             foreach (var error in result.Errors)
                 ModelState.AddModelError("", error);
 
-            await PopulateDropdownsAsync(viewModel);
+            await PopulateDropdownsForValidation(viewModel, currentUserRole);
             return View(viewModel);
+        }
+
+        // Helper Methods
+        private async Task PopulateAllEmployeesDropdown(LeaveRequestViewModel viewModel)
+        {
+            var employeesResult = await _employeeService.GetAllEmployeesAsync();
+            if (employeesResult.IsSuccess)
+            {
+                var employees = employeesResult.Data!.ToList();
+                viewModel.Employees = new SelectList(employees, "Id", "EmployeeName", viewModel.EmployeeId);
+            }
+        }
+
+        private async Task PopulateRestrictedEmployeeDropdown(LeaveRequestViewModel viewModel)
+        {
+            var currentUserId = GetCurrentUserId();
+            var userResult = await _employeeService.GetEmployeeByUserIdAsync(currentUserId);
+
+            if (userResult.IsSuccess && userResult.Data != null)
+            {
+                var employeeList = new List<EmployeeDto> { userResult.Data };
+                viewModel.Employees = new SelectList(employeeList, "Id", "EmployeeName", userResult.Data.Id);
+            }
+        }
+
+        private async Task PopulateLeaveTypesDropdown(LeaveRequestViewModel viewModel)
+        {
+            var leaveTypesResult = await _leaveTypeService.GetActiveLeaveTypesAsync();
+            if (leaveTypesResult.IsSuccess)
+            {
+                viewModel.LeaveTypes = new SelectList(leaveTypesResult.Data!, "Id", "Name");
+            }
+        }
+
+        private async Task PopulateDropdownsForValidation(LeaveRequestViewModel viewModel, string userRole)
+        {
+            if (userRole == "Admin" || userRole == "Manager")
+            {
+                await PopulateAllEmployeesDropdown(viewModel);
+            }
+            else
+            {
+                await PopulateRestrictedEmployeeDropdown(viewModel);
+            }
+            await PopulateLeaveTypesDropdown(viewModel);
         }
 
         // GET: LeaveRequest/Approvals
@@ -317,6 +368,40 @@ namespace EmployeeLeaveManagementSystem.Web.Controllers
             }
         }
 
+        // GET: LeaveRequest - Shows only current user's requests
+        public async Task<IActionResult> Index()
+        {
+            // Get current user's employee ID
+            var currentUserId = GetCurrentUserId();
+            var currentUserRole = GetCurrentUserRole();
+
+            IEnumerable<LeaveRequestDto> leaveRequests;
+
+            // Admin and Manager can see all requests, Employee only sees their own
+            if (currentUserRole == "Admin" || currentUserRole == "Manager")
+            {
+                var result = await _leaveRequestService.GetAllLeaveRequestsAsync();
+                leaveRequests = result.IsSuccess ? result.Data! : new List<LeaveRequestDto>();
+            }
+            else
+            {
+                // Get employee by user ID
+                var userResult = await _employeeService.GetEmployeeByUserIdAsync(currentUserId);
+                if (userResult.IsSuccess && userResult.Data != null)
+                {
+                    var result = await _leaveRequestService.GetLeaveRequestsByEmployeeIdAsync(userResult.Data.Id);
+                    leaveRequests = result.IsSuccess ? result.Data! : new List<LeaveRequestDto>();
+                }
+                else
+                {
+                    leaveRequests = new List<LeaveRequestDto>();
+                    SetErrorMessage("Employee record not found for your account.");
+                }
+            }
+
+            ViewBag.UserRole = currentUserRole;
+            return View(leaveRequests);
+        }
 
     }
 }

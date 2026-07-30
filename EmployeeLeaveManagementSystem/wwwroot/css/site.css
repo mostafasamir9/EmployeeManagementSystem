@@ -1,62 +1,167 @@
-/* Filter Styles */
-.filter-section {
+/* Dashboard Enhanced Styles */
+.welcome-section {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 20px;
-}
-
-    .filter-section .form-label {
-        color: white;
-        font-weight: 500;
-    }
-
-/* Table Styles */
-.table-dark th {
-    background-color: #2c3e50;
+    border-radius: 15px;
+    padding: 2rem;
     color: white;
-    font-weight: 500;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
 }
 
-.table-hover tbody tr:hover {
-    background-color: #f0f8ff;
-    transition: background-color 0.2s ease;
-}
-
-/* Avatar Circle */
-.avatar-circle {
-    transition: all 0.3s ease;
-}
-
-    .avatar-circle:hover {
-        transform: scale(1.1);
+    .welcome-section h2 {
+        color: white;
     }
 
-/* Badge Styles */
-.badge {
-    font-weight: 500;
-    padding: 0.5em 0.75em;
+    .welcome-section .text-muted {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+.avatar-circle-lg {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: white;
+    color: #667eea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 2rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
-/* Card Styles */
-.card {
-    border: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+.avatar-circle-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
 }
 
-.card-header {
-    border-bottom: 1px solid rgba(0,0,0,0.1);
+/* Enhanced Stat Cards */
+.stat-card-enhanced {
+    border-radius: 15px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
-/* Animation */
-.table tbody tr {
-    animation: fadeIn 0.3s ease-in;
+    .stat-card-enhanced:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-card-enhanced .stat-icon-wrapper {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0.15;
+        font-size: 4rem;
+    }
+
+    .stat-card-enhanced .stat-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card-enhanced .stat-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-card-enhanced .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card-enhanced .stat-trend {
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+
+/* Gradient Backgrounds */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-@keyframes fadeIn {
+.bg-gradient-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+/* Action Cards */
+.action-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+    .action-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+    }
+
+.action-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto;
+}
+
+/* Holiday Date */
+.holiday-date {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 8px 12px;
+    min-width: 55px;
+}
+
+.holiday-day {
+    font-size: 1.2rem;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.holiday-month {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+}
+
+/* Badge opacity */
+.bg-opacity-10 {
+    --bs-bg-opacity: 0.1;
+}
+
+/* Animations */
+@keyframes fadeInUp {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(20px);
     }
 
     to {
@@ -65,40 +170,43 @@
     }
 }
 
-/* Role-specific styles */
-.role-badge-admin {
-    background-color: #dc3545;
-    color: white;
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
-.role-badge-manager {
-    background-color: #ffc107;
-    color: #000;
+.stat-card-enhanced {
+    animation: fadeInUp 0.5s ease-out;
 }
 
-.role-badge-employee {
-    background-color: #0dcaf0;
-    color: #000;
+.action-card {
+    animation: fadeInUp 0.5s ease-out;
 }
 
-/* Navigation active state */
-.nav-link.active {
-    font-weight: bold;
-    background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 5px;
-}
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .welcome-section {
+        padding: 1.5rem;
+    }
 
-/* Dropdown header */
-.dropdown-header {
-    padding: 0.5rem 1rem;
-}
+    .avatar-circle-lg {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
 
-/* Card hover effect */
-.stat-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
+    .welcome-section h2 {
+        font-size: 1.3rem;
+    }
 
-.stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    .stat-card-enhanced .stat-value {
+        font-size: 2rem;
+    }
 }

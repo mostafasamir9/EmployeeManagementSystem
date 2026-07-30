@@ -1,125 +1,112 @@
 ﻿@model IEnumerable<EmployeeLeaveManagementSystem.Application.DTOs.LeaveRequestDto>
 @{
     ViewData["Title"] = "Leave Requests";
+    var userRole = ViewBag.UserRole as string;
 }
 
 <div class="row mb-4">
     <div class="col-12">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h2><i class="bi bi-file-text text-primary me-2"></i>Leave Requests</h2>
-                <p class="text-muted">View and manage all leave requests</p>
+                <h2>
+                    <i class="bi bi-file-text text-primary me-2"></i>
+                    @if (userRole == "Admin" || userRole == "Manager")
+                    {
+                        <span>All Leave Requests</span>
+                    }
+                    else
+                    {
+                        <span>My Leave Requests</span>
+                    }
+                </h2>
+                <p class="text-muted">
+                    @if (userRole == "Admin" || userRole == "Manager")
+                    {
+                        <span>View and manage all leave requests</span>
+                    }
+                    else
+                    {
+                        <span>View your leave requests</span>
+                    }
+                </p>
             </div>
             <div>
                 <a asp-action="Apply" class="btn btn-primary">
                     <i class="bi bi-calendar-plus me-1"></i>Apply for Leave
                 </a>
-                <a asp-action="Approvals" class="btn btn-warning ms-2">
-                    <i class="bi bi-hourglass-split me-1"></i>Pending Approvals
-                    <span class="badge bg-dark ms-1" id="pendingBadge">0</span>
-                </a>
+                @if (userRole == "Admin" || userRole == "Manager")
+                {
+                    <a asp-action="Approvals" class="btn btn-warning ms-2">
+                        <i class="bi bi-hourglass-split me-1"></i>Pending Approvals
+                        <span class="badge bg-dark ms-1">@Model.Count(l => l.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Pending)</span>
+                    </a>
+                }
             </div>
         </div>
     </div>
 </div>
 
-<!-- Filter Section -->
-<div class="card shadow mb-4">
-    <div class="card-header bg-white">
-        <h5 class="mb-0">
-            <i class="bi bi-funnel text-primary me-2"></i>Filter Leave Requests
-            <button class="btn btn-link btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
-                <i class="bi bi-chevron-down"></i>
-            </button>
-        </h5>
-    </div>
-    <div class="collapse show" id="filterCollapse">
-        <div class="card-body bg-light">
-            <form id="filterForm" method="get" asp-action="Index">
-                <div class="row g-3">
-                    <div class="col-md-3">
-                        <label class="form-label">
-                            <i class="bi bi-flag me-1"></i>Status
-                        </label>
-                        <select name="statusFilter" class="form-select">
-                            <option value="">All Statuses</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
-                        </select>
+<!-- Filter Section - Only show for Admin/Manager -->
+@if (userRole == "Admin" || userRole == "Manager")
+{
+    <div class="card shadow mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel text-primary me-2"></i>Filter Leave Requests
+                <button class="btn btn-link btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </h5>
+        </div>
+        <div class="collapse show" id="filterCollapse">
+            <div class="card-body bg-light">
+                <form id="filterForm" method="get" asp-action="Index">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select name="statusFilter" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Employee</label>
+                            <select name="employeeFilter" class="form-select" asp-items="ViewBag.Employees">
+                                <option value="">All Employees</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Leave Type</label>
+                            <select name="leaveTypeFilter" class="form-select" asp-items="ViewBag.LeaveTypes">
+                                <option value="">All Leave Types</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-1"></i>Apply Filters
+                            </button>
+                        </div>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label">
-                            <i class="bi bi-person me-1"></i>Employee
-                        </label>
-                        <select name="employeeFilter" class="form-select" asp-items="ViewBag.Employees">
-                            <option value="">All Employees</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">
-                            <i class="bi bi-tag me-1"></i>Leave Type
-                        </label>
-                        <select name="leaveTypeFilter" class="form-select" asp-items="ViewBag.LeaveTypes">
-                            <option value="">All Leave Types</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-search me-1"></i>Apply Filters
-                        </button>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">
-                            <i class="bi bi-calendar-check me-1"></i>Start Date
-                        </label>
-                        <input type="date" name="startDate" class="form-control"
-                               value="@ViewBag.StartDate" />
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">
-                            <i class="bi bi-calendar-x me-1"></i>End Date
-                        </label>
-                        <input type="date" name="endDate" class="form-control"
-                               value="@ViewBag.EndDate" />
-                    </div>
-                    <div class="col-md-6 d-flex align-items-end">
-                        <a asp-action="Index" class="btn btn-outline-secondary w-100">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Filters
-                        </a>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
-</div>
-
-<!-- Results Summary -->
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <span class="text-muted">
-            Showing <strong id="recordCount">@Model.Count()</strong> result(s)
-        </span>
-    </div>
-    <div>
-        <button class="btn btn-outline-success btn-sm" onclick="exportToExcel()">
-            <i class="bi bi-file-excel me-1"></i>Export to Excel
-        </button>
-        <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
-            <i class="bi bi-printer me-1"></i>Print
-        </button>
-    </div>
-</div>
+}
 
 <!-- Leave Requests Table -->
 <div class="card shadow">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0" id="leaveRequestTable">
+            <table class="table table-hover mb-0">
                 <thead class="table-dark">
                     <tr>
                         <th>#</th>
-                        <th>Employee</th>
+                        @if (userRole == "Admin" || userRole == "Manager")
+                        {
+                            <th>Employee</th>
+                        }
                         <th>Leave Type</th>
                         <th>Start Date</th>
                         <th>End Date</th>
@@ -129,136 +116,72 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody id="leaveRequestTableBody">
-                    @await Html.PartialAsync("_LeaveRequestList", Model)
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int index = 1;
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@index</td>
+                                @if (userRole == "Admin" || userRole == "Manager")
+                                {
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-2" style="background-color: #0d6efd; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                                                @item.EmployeeName?.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">@item.EmployeeName</div>
+                                                <small class="text-muted">@item.EmployeeCode</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                }
+                                <td>
+                                    <span class="badge bg-info">@item.LeaveTypeName</span>
+                                </td>
+                                <td>@item.StartDate.ToString("MMM dd, yyyy")</td>
+                                <td>@item.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span class="badge bg-secondary">@item.TotalDays days</span>
+                                </td>
+                                <td>
+                                    @{
+                                        var statusClass = item.Status switch
+                                        {
+                                            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved => "bg-success",
+                                            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Rejected => "bg-danger",
+                                            _ => "bg-warning"
+                                        };
+                                    }
+                                    <span class="badge @statusClass">@item.Status</span>
+                                </td>
+                                <td>@item.RequestDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-info" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="@(userRole == "Admin" || userRole == "Manager" ? "9" : "8")" class="text-center py-5">
+                                <i class="bi bi-inbox display-1 text-muted"></i>
+                                <h4 class="text-muted mt-3">No Leave Requests Found</h4>
+                                <a asp-action="Apply" class="btn btn-primary mt-2">
+                                    <i class="bi bi-calendar-plus me-1"></i>Apply for Leave
+                                </a>
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="card-footer bg-white">
-        <div class="d-flex justify-content-between align-items-center">
-            <small class="text-muted">Last updated: @DateTime.Now.ToString("MMM dd, yyyy HH:mm")</small>
-            <nav>
-                <ul class="pagination pagination-sm mb-0" id="pagination">
-                    <!-- Pagination will be handled by JavaScript if needed -->
-                </ul>
-            </nav>
-        </div>
-    </div>
 </div>
-
-@section Scripts {
-    <script>
-        $(document).ready(function () {
-            // Set selected values from ViewBag
-            var statusFilter = '@ViewBag.StatusFilter';
-            var employeeFilter = '@ViewBag.EmployeeFilter';
-            var leaveTypeFilter = '@ViewBag.LeaveTypeFilter';
-
-            if (statusFilter) {
-                $('select[name="statusFilter"]').val(statusFilter);
-            }
-            if (employeeFilter) {
-                $('select[name="employeeFilter"]').val(employeeFilter);
-            }
-            if (leaveTypeFilter) {
-                $('select[name="leaveTypeFilter"]').val(leaveTypeFilter);
-            }
-
-            // Count pending requests for badge
-            updatePendingCount();
-
-            // Handle filter form submission with AJAX
-            $('#filterForm').on('submit', function (e) {
-                e.preventDefault();
-                applyFilters();
-            });
-
-            // Auto-filter when dropdown changes
-            $('select[name="statusFilter"], select[name="employeeFilter"], select[name="leaveTypeFilter"]').on('change', function () {
-                $('#filterForm').submit();
-            });
-
-            // Debounce date inputs
-            var dateTimeout;
-            $('input[type="date"]').on('change', function () {
-                clearTimeout(dateTimeout);
-                dateTimeout = setTimeout(function () {
-                    $('#filterForm').submit();
-                }, 500);
-            });
-        });
-
-        function applyFilters() {
-            showLoading();
-
-            var formData = $('#filterForm').serialize();
-
-            $.ajax({
-                url: '/LeaveRequest/Filter',
-                type: 'POST',
-                data: formData,
-                success: function (response) {
-                    $('#leaveRequestTableBody').html(response);
-                    $('#recordCount').text($('#leaveRequestTableBody tr').length);
-                    hideLoading();
-                },
-                error: function (xhr, status, error) {
-                    console.error('Filter error:', error);
-                    alert('An error occurred while filtering. Please try again.');
-                    hideLoading();
-                }
-            });
-        }
-
-        function updatePendingCount() {
-            // Count pending rows
-            var pendingCount = $('.status-pending').length;
-            $('#pendingBadge').text(pendingCount);
-        }
-
-        function showLoading() {
-            $('#leaveRequestTableBody').html(
-                '<tr><td colspan="9" class="text-center py-5">' +
-                '<div class="spinner-border text-primary" role="status">' +
-                '<span class="visually-hidden">Loading...</span>' +
-                '</div>' +
-                '<p class="mt-2 text-muted">Filtering results...</p>' +
-                '</td></tr>'
-            );
-        }
-
-        function hideLoading() {
-            // Loading is removed when content is replaced
-        }
-
-        function exportToExcel() {
-            // Get table data
-            var table = document.getElementById('leaveRequestTable');
-            var rows = table.querySelectorAll('tr');
-            var csv = [];
-
-            for (var i = 0; i < rows.length; i++) {
-                var row = [], cols = rows[i].querySelectorAll('td, th');
-
-                for (var j = 0; j < cols.length - 1; j++) { // Exclude Actions column
-                    // Get text content and remove extra spaces
-                    var text = cols[j].innerText.replace(/\s+/g, ' ').trim();
-                    // Escape quotes
-                    text = text.replace(/"/g, '""');
-                    row.push('"' + text + '"');
-                }
-                csv.push(row.join(','));
-            }
-
-            // Download CSV file
-            var csvFile = new Blob([csv.join('\n')], { type: 'text/csv' });
-            var downloadLink = document.createElement('a');
-            downloadLink.download = 'LeaveRequests_' + new Date().toISOString().split('T')[0] + '.csv';
-            downloadLink.href = window.URL.createObjectURL(csvFile);
-            downloadLink.style.display = 'none';
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-        }
-    </script>
-}

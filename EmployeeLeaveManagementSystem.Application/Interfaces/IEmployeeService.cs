@@ -13,5 +13,6 @@ namespace EmployeeLeaveManagementSystem.Application.Interfaces
         Task<ServiceResult<IEnumerable<EmployeeDto>>> GetManagersAsync();
         Task<ServiceResult<bool>> IsEmployeeCodeUniqueAsync(string employeeCode, int? excludeId = null);
         Task<ServiceResult<bool>> IsEmailUniqueAsync(string email, int? excludeId = null);
+        Task<ServiceResult<EmployeeDto>> GetEmployeeByUserIdAsync(int userId);
     }
 }

@@ -11,6 +11,8 @@ namespace EmployeeLeaveManagementSystem.Web.ViewModels
         [Display(Name = "Employee")]
         public int EmployeeId { get; set; }
 
+        public string EmployeeName { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Leave Type is required")]
         [Display(Name = "Leave Type")]
         public int LeaveTypeId { get; set; }
@@ -29,8 +31,12 @@ namespace EmployeeLeaveManagementSystem.Web.ViewModels
         [StringLength(500)]
         public string Reason { get; set; } = string.Empty;
 
+        // Dropdown lists
         public SelectList? Employees { get; set; }
         public SelectList? LeaveTypes { get; set; }
+
+        // Flag to determine if employee selection should be restricted
+        public bool IsEmployeeRestricted { get; set; } = false;
     }
 
     public class ApproveRejectViewModel

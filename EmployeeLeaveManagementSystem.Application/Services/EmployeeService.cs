@@ -181,6 +181,28 @@ namespace EmployeeLeaveManagementSystem.Application.Services
             }
         }
 
+        public async Task<ServiceResult<EmployeeDto>> GetEmployeeByUserIdAsync(int userId)
+        {
+            try
+            {
+                // Get user to find linked employee
+                var user = await _unitOfWork.Users.GetByIdAsync(userId);
+                if (user == null || !user.EmployeeId.HasValue)
+                    return ServiceResult<EmployeeDto>.Failure("No employee linked to this user account");
+
+                var employee = await _unitOfWork.Employees.GetByIdAsync(user.EmployeeId.Value);
+                if (employee == null)
+                    return ServiceResult<EmployeeDto>.Failure("Employee not found");
+
+                var employeeDto = _mapper.Map<EmployeeDto>(employee);
+                return ServiceResult<EmployeeDto>.Success(employeeDto);
+            }
+            catch (Exception ex)
+            {
+                return ServiceResult<EmployeeDto>.Failure($"Error retrieving employee: {ex.Message}");
+            }
+        }
+
         public async Task<ServiceResult<bool>> IsEmailUniqueAsync(string email, int? excludeId = null)
         {
             try

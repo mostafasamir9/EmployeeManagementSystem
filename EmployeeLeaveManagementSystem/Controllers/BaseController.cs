@@ -4,7 +4,7 @@ using System.Security.Claims;
 
 namespace EmployeeLeaveManagementSystem.Web.Controllers
 {
-    [Authorize] // All controllers require authentication
+    [Authorize]
     public abstract class BaseController : Controller
     {
         protected void SetSuccessMessage(string message)
@@ -23,7 +23,7 @@ namespace EmployeeLeaveManagementSystem.Web.Controllers
             return RedirectToAction("Index");
         }
 
-        // Helper methods for role checking
+        // Helper methods for user info
         protected bool IsAdmin()
         {
             return User.IsInRole("Admin");
@@ -42,12 +42,24 @@ namespace EmployeeLeaveManagementSystem.Web.Controllers
         protected int GetCurrentUserId()
         {
             var claim = User.FindFirst(ClaimTypes.NameIdentifier);
-            return claim != null ? int.Parse(claim.Value) : 0;
+            if (claim != null && int.TryParse(claim.Value, out var userId))
+                return userId;
+            return 0;
         }
 
         protected string GetCurrentUserRole()
         {
             return User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
+        }
+
+        protected string GetCurrentUsername()
+        {
+            return User.FindFirst(ClaimTypes.Name)?.Value ?? string.Empty;
+        }
+
+        protected string GetCurrentUserFullName()
+        {
+            return User.FindFirst("FullName")?.Value ?? string.Empty;
         }
     }
 }
