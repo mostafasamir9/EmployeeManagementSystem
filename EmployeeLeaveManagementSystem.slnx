@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EmployeeLeaveManagementSystem.Application/EmployeeLeaveManagementSystem.Application.csproj" Id="fac796f2-70b7-4f73-8064-9fd3cce34205" />
+  <Project Path="EmployeeLeaveManagementSystem.Domain/EmployeeLeaveManagementSystem.Domain.csproj" Id="fc08d6bb-3d38-4f15-b110-d15dde0389d7" />
+  <Project Path="EmployeeLeaveManagementSystem.Infrastructure/EmployeeLeaveManagementSystem.Infrastructure.csproj" Id="a4069598-a66f-47f3-9224-9aafee011939" />
+  <Project Path="EmployeeLeaveManagementSystem/EmployeeLeaveManagementSystem.Web.csproj" />
+</Solution>

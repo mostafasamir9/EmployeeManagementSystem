@@ -1,0 +1,12 @@
+﻿global using System;
+global using System.Collections.Generic;
+global using System.Linq;
+global using System.Threading.Tasks;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Mvc.Rendering;
+global using Microsoft.EntityFrameworkCore;
+global using EmployeeLeaveManagementSystem.Web.Models;
+global using EmployeeLeaveManagementSystem.Web.ViewModels;
+global using EmployeeLeaveManagementSystem.Application.DTOs;
+global using EmployeeLeaveManagementSystem.Application.Interfaces;
+global using EmployeeLeaveManagementSystem.Domain.Enums;

@@ -1,0 +1,80 @@
+﻿@model IEnumerable<EmployeeLeaveManagementSystem.Application.DTOs.LeaveTypeDto>
+@{
+    ViewData["Title"] = "Leave Types";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-tags text-primary me-2"></i>Leave Types</h2>
+                <p class="text-muted">Manage leave type configurations</p>
+            </div>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Add New Leave Type
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4">
+                <div class="card shadow h-100">
+                    <div class="card-header @(item.IsActive ? "bg-success" : "bg-secondary") text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">@item.Name</h5>
+                            <span class="badge @(item.IsActive ? "bg-light text-success" : "bg-dark")">
+                                @(item.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h1 class="display-4 text-center text-primary">@item.MaximumDaysAllowed</h1>
+                            <p class="text-center text-muted">Maximum Days Allowed</p>
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.Description))
+                        {
+                            <p class="text-muted">
+                                <i class="bi bi-info-circle me-1"></i>@item.Description
+                            </p>
+                        }
+                        <hr>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar me-1"></i>Created: @item.CreatedDate.ToString("MMM dd, yyyy")
+                        </small>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <div class="btn-group w-100">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline w-100">
+                                <button type="submit" class="btn btn-outline-danger w-100 btn-delete">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="bi bi-tags display-1 text-muted"></i>
+                <h4 class="mt-3 text-muted">No Leave Types Found</h4>
+                <p class="text-muted">Start by adding leave types for your organization</p>
+                <a asp-action="Create" class="btn btn-primary mt-2">
+                    <i class="bi bi-plus-circle me-1"></i>Add Leave Type
+                </a>
+            </div>
+        </div>
+    }
+</div>

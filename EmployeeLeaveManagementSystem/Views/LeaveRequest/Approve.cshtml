@@ -1,0 +1,80 @@
+﻿@model EmployeeLeaveManagementSystem.Web.ViewModels.ApproveRejectViewModel
+@{
+    ViewData["Title"] = "Approve Leave Request";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-check-circle me-2"></i>Approve Leave Request</h4>
+            </div>
+            <div class="card-body">
+                <!-- Leave Request Details -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted mb-3">
+                                    <i class="bi bi-person me-1"></i>Employee Information
+                                </h6>
+                                <p class="mb-1"><strong>Name:</strong> @Model.EmployeeName</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted mb-3">
+                                    <i class="bi bi-calendar me-1"></i>Leave Details
+                                </h6>
+                                <p class="mb-1"><strong>Type:</strong> @Model.LeaveTypeName</p>
+                                <p class="mb-1">
+                                    <strong>Period:</strong> @Model.StartDate.ToString("MMM dd, yyyy") - @Model.EndDate.ToString("MMM dd, yyyy")
+                                </p>
+                                <p class="mb-0"><strong>Total Days:</strong> @Model.TotalDays working days</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted mb-2">
+                                    <i class="bi bi-chat-text me-1"></i>Reason for Leave
+                                </h6>
+                                <p class="mb-0">@Model.Reason</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval Form -->
+                <form asp-action="Approve" method="post">
+                    <input type="hidden" name="id" value="@Model.RequestId" />
+
+                    <div class="mb-3">
+                        <label for="ManagerComments" class="form-label">
+                            <i class="bi bi-chat-dots me-1"></i>Manager Comments (Optional)
+                        </label>
+                        <textarea name="ManagerComments" class="form-control" rows="3"
+                                  placeholder="Add any comments or notes..."></textarea>
+                    </div>
+
+                    <div class="alert alert-success">
+                        <i class="bi bi-info-circle me-2"></i>
+                        By approving this request, the employee's leave balance will be updated accordingly.
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Approvals" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-circle me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle me-1"></i>Confirm Approval
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

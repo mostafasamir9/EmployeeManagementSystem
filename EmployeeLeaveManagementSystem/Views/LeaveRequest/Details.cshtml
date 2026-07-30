@@ -1,0 +1,441 @@
+﻿@model EmployeeLeaveManagementSystem.Application.DTOs.LeaveRequestDto
+@{
+    ViewData["Title"] = "Leave Request Details";
+    var leaveBalances = ViewBag.LeaveBalances as List<EmployeeLeaveManagementSystem.Application.DTOs.LeaveBalanceDto>;
+}
+
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Leave Requests</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Request #@Model.Id</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2><i class="bi bi-file-text text-primary me-2"></i>Leave Request Details</h2>
+            <div>
+                @if (Model.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Pending)
+                {
+                    <a asp-action="Approve" asp-route-id="@Model.Id" class="btn btn-success me-2">
+                        <i class="bi bi-check-circle me-1"></i>Approve
+                    </a>
+                    <a asp-action="Reject" asp-route-id="@Model.Id" class="btn btn-danger me-2">
+                        <i class="bi bi-x-circle me-1"></i>Reject
+                    </a>
+                }
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Main Details Card -->
+    <div class="col-lg-8">
+        <!-- Status Banner -->
+        <div class="alert @GetStatusAlertClass(Model.Status) mb-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="@GetStatusIcon(Model.Status) display-6 me-3"></i>
+                <div>
+                    <h4 class="alert-heading mb-1">@Model.Status Leave Request</h4>
+                    <p class="mb-0">
+                        @if (Model.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Pending)
+                        {
+                            <span>Awaiting approval from manager</span>
+                        }
+                        else if (Model.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved)
+                        {
+                            <span>Approved by @Model.ActionByName on @Model.ActionDate?.ToString("MMM dd, yyyy 'at' hh:mm tt")</span>
+                        }
+                        else
+                        {
+                            <span>Rejected by @Model.ActionByName on @Model.ActionDate?.ToString("MMM dd, yyyy 'at' hh:mm tt")</span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Information Card -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person text-primary me-2"></i>Employee Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-2 text-center">
+                        <div class="avatar-circle mx-auto mb-2" style="background-color: #0d6efd; color: white; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 2rem;">
+                            @Model.EmployeeName?.Substring(0, 1).ToUpper()
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="text-muted small mb-1">Employee Name</label>
+                                    <div class="fw-bold fs-5">@Model.EmployeeName</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="text-muted small mb-1">Employee Code</label>
+                                    <div class="fw-bold">
+                                        <span class="badge bg-secondary">@Model.EmployeeCode</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="text-muted small mb-1">Department</label>
+                                    <div><i class="bi bi-building me-1"></i>@Model.Department</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="text-muted small mb-1">Request Date</label>
+                                    <div><i class="bi bi-calendar me-1"></i>@Model.RequestDate.ToString("MMM dd, yyyy 'at' hh:mm tt")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leave Details Card -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-range text-primary me-2"></i>Leave Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <label class="text-muted small mb-2">Leave Type</label>
+                            <div class="fw-bold fs-5">
+                                <span class="badge bg-info fs-6">@Model.LeaveTypeName</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <label class="text-muted small mb-2">Start Date</label>
+                            <div class="fw-bold fs-5">
+                                <i class="bi bi-calendar-check text-success me-1"></i>
+                                @Model.StartDate.ToString("ddd, MMM dd, yyyy")
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <label class="text-muted small mb-2">End Date</label>
+                            <div class="fw-bold fs-5">
+                                <i class="bi bi-calendar-x text-danger me-1"></i>
+                                @Model.EndDate.ToString("ddd, MMM dd, yyyy")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Visualization -->
+                <div class="mt-4">
+                    <h6 class="text-muted mb-3">Leave Period Timeline</h6>
+                    <div class="progress" style="height: 30px;">
+                        @{
+                            var totalDays = (Model.EndDate - Model.StartDate).Days + 1;
+                            var daysPassed = Math.Max(0, (DateTime.Now - Model.StartDate).Days);
+                            var passedPercentage = Math.Min(100, (daysPassed * 100) / totalDays);
+                            var remainingPercentage = 100 - passedPercentage;
+                        }
+                        @if (DateTime.Now >= Model.StartDate && DateTime.Now <= Model.EndDate)
+                        {
+                            <div class="progress-bar bg-success" style="width: @passedPercentage%">
+                                @daysPassed days elapsed
+                            </div>
+                            <div class="progress-bar bg-info" style="width: @remainingPercentage%">
+                                @(totalDays - daysPassed) days remaining
+                            </div>
+                        }
+                        else if (DateTime.Now < Model.StartDate)
+                        {
+                            <div class="progress-bar bg-info" style="width: 100%">
+                                Starts in @((Model.StartDate - DateTime.Now).Days) days
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="progress-bar bg-secondary" style="width: 100%">
+                                Completed
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Days Breakdown -->
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Total Days</h6>
+                                <h2 class="mb-0">@Model.TotalDays</h2>
+                                <small>Working days</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Calendar Days</h6>
+                                <h2 class="mb-0">@totalDays</h2>
+                                <small>Including weekends</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-secondary text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Weekend Days</h6>
+                                <h2 class="mb-0">@(totalDays - Model.TotalDays)</h2>
+                                <small>Sat & Sun</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reason Card -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-chat-text text-primary me-2"></i>Reason for Leave</h5>
+            </div>
+            <div class="card-body">
+                <div class="p-3 bg-light rounded">
+                    <p class="mb-0 fs-5">@Model.Reason</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manager Comments (if any) -->
+        @if (!string.IsNullOrEmpty(Model.ManagerComments))
+        {
+            <div class="card shadow mb-4">
+                <div class="card-header @(Model.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved ? "bg-success" : "bg-danger") text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-chat-dots me-2"></i>
+                        Manager Comments (@Model.ActionByName)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex">
+                        <i class="bi bi-quote display-6 text-muted me-2"></i>
+                        <div>
+                            <p class="mb-0 fs-5 fst-italic">"@Model.ManagerComments"</p>
+                            <small class="text-muted mt-2 d-block">
+                                - @Model.ActionByName, @Model.ActionDate?.ToString("MMM dd, yyyy 'at' hh:mm tt")
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Action Buttons -->
+        @if (Model.Status == EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Pending)
+        {
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h6 class="text-muted mb-3">Actions</h6>
+                    <div class="d-grid gap-2 d-md-flex">
+                        <a asp-action="Approve" asp-route-id="@Model.Id" class="btn btn-success btn-lg flex-grow-1">
+                            <i class="bi bi-check-circle me-2"></i>Approve Request
+                        </a>
+                        <a asp-action="Reject" asp-route-id="@Model.Id" class="btn btn-danger btn-lg flex-grow-1">
+                            <i class="bi bi-x-circle me-2"></i>Reject Request
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Status Card -->
+        <div class="card shadow mb-4">
+            <div class="card-header @GetStatusBgClass(Model.Status) text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Request Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="@GetStatusIcon(Model.Status) display-1 @GetStatusTextClass(Model.Status)"></i>
+                    <h3 class="@GetStatusTextClass(Model.Status) mt-2">@Model.Status</h3>
+                </div>
+                <hr>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-calendar-check me-2 text-primary"></i>
+                        <strong>Requested:</strong> @Model.RequestDate.ToString("MMM dd, yyyy")
+                    </li>
+                    @if (Model.ActionDate.HasValue)
+                    {
+                        <li class="mb-2">
+                            <i class="bi bi-calendar-check me-2 text-primary"></i>
+                            <strong>Processed:</strong> @Model.ActionDate.Value.ToString("MMM dd, yyyy")
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-person-check me-2 text-primary"></i>
+                            <strong>Processed By:</strong> @Model.ActionByName
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Leave Balance Card -->
+        @if (leaveBalances != null && leaveBalances.Any())
+        {
+            <div class="card shadow mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart text-primary me-2"></i>Leave Balance</h5>
+                    <small class="text-muted">@Model.EmployeeName's leave balance</small>
+                </div>
+                <div class="card-body">
+                    @foreach (var balance in leaveBalances)
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="fw-bold">@balance.LeaveTypeName</small>
+                                <small>@balance.RemainingDays / @balance.MaximumDays days</small>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                @{
+                                    var usagePercentage = balance.MaximumDays > 0 
+                                        ? (balance.UsedDays * 100) / balance.MaximumDays 
+                                        : 0;
+                                    var barClass = usagePercentage switch
+                                    {
+                                        > 80 => "bg-danger",
+                                        > 50 => "bg-warning",
+                                        _ => "bg-success"
+                                    };
+                                }
+                                <div class="progress-bar @barClass" 
+                                     role="progressbar" 
+                                     style="width: @usagePercentage%">
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                Used: @balance.UsedDays days | Remaining: @balance.RemainingDays days
+                            </small>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Quick Links Card -->
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-link-45deg text-primary me-2"></i>Quick Links</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a asp-action="Index" class="list-group-item list-group-item-action">
+                        <i class="bi bi-list me-2"></i>All Leave Requests
+                    </a>
+                    <a asp-controller="Employee" asp-action="Index" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people me-2"></i>View Employees
+                    </a>
+                    <a asp-action="Approvals" class="list-group-item list-group-item-action">
+                        <i class="bi bi-hourglass-split me-2"></i>Pending Approvals
+                    </a>
+                    <a href="javascript:window.print()" class="list-group-item list-group-item-action">
+                        <i class="bi bi-printer me-2"></i>Print Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusAlertClass(EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus status)
+    {
+        return status switch
+        {
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved => "alert-success",
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Rejected => "alert-danger",
+            _ => "alert-warning"
+        };
+    }
+
+    private string GetStatusBgClass(EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus status)
+    {
+        return status switch
+        {
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved => "bg-success",
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Rejected => "bg-danger",
+            _ => "bg-warning"
+        };
+    }
+
+    private string GetStatusTextClass(EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus status)
+    {
+        return status switch
+        {
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved => "text-success",
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Rejected => "text-danger",
+            _ => "text-warning"
+        };
+    }
+
+    private string GetStatusIcon(EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus status)
+    {
+        return status switch
+        {
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Approved => "bi bi-check-circle-fill",
+            EmployeeLeaveManagementSystem.Domain.Enums.LeaveStatus.Rejected => "bi bi-x-circle-fill",
+            _ => "bi bi-hourglass-split"
+        };
+    }
+}
+
+@section Styles {
+    <style>
+        .avatar-circle {
+            transition: transform 0.3s ease;
+        }
+        .avatar-circle:hover {
+            transform: scale(1.1);
+        }
+        .progress {
+            border-radius: 10px;
+            background-color: #e9ecef;
+        }
+        .breadcrumb {
+            background-color: transparent;
+            padding: 0;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+        }
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+        }
+        @@media print {
+            .btn, .breadcrumb, .navbar, footer {
+                display: none !important;
+            }
+            .card {
+                break-inside: avoid;
+            }
+        }
+    </style>
+}

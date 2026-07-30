@@ -1,0 +1,161 @@
+﻿@model EmployeeLeaveManagementSystem.Application.DTOs.DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1"><i class="bi bi-speedometer2 text-primary"></i> Dashboard</h2>
+                <p class="text-muted mb-0">
+                    Welcome, @User.FindFirst("FullName")?.Value
+                    <span class="badge @(User.IsInRole("Admin") ? "bg-danger" : User.IsInRole("Manager") ? "bg-warning text-dark" : "bg-info") ms-1">
+                        @(User.IsInRole("Admin") ? "Administrator" : User.IsInRole("Manager") ? "Manager" : "Employee")
+                    </span>
+                </p>
+            </div>
+            <div>
+                <a asp-controller="LeaveRequest" asp-action="Apply" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Apply for Leave
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Role-Specific Quick Actions -->
+<div class="row g-3 mb-4">
+    <!-- Employee Actions -->
+    <div class="col-md-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>My Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-controller="LeaveRequest" asp-action="Apply" class="btn btn-outline-primary">
+                        <i class="bi bi-calendar-plus me-1"></i>Apply for Leave
+                    </a>
+                    <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-outline-info">
+                        <i class="bi bi-list me-1"></i>My Leave Requests
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manager Actions - Only visible to Managers and Admins -->
+    @if (User.IsInRole("Manager") || User.IsInRole("Admin"))
+    {
+        <div class="col-md-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-check2-square me-2"></i>Manager Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="LeaveRequest" asp-action="Approvals" class="btn btn-outline-warning">
+                            <i class="bi bi-hourglass-split me-1"></i>Pending Approvals
+                            @if (Model.PendingRequests > 0)
+                            {
+                                <span class="badge bg-danger ms-1">@Model.PendingRequests</span>
+                            }
+                        </a>
+                        <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-outline-info">
+                            <i class="bi bi-list me-1"></i>All Requests
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Admin Actions - Only visible to Admins -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-md-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-shield me-2"></i>Admin Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Employee" asp-action="Create" class="btn btn-outline-danger">
+                            <i class="bi bi-person-plus me-1"></i>Add Employee
+                        </a>
+                        <a asp-controller="LeaveType" asp-action="Create" class="btn btn-outline-danger">
+                            <i class="bi bi-plus-circle me-1"></i>Add Leave Type
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Statistics Cards - Role specific -->
+<div class="row g-4 mb-4">
+    <!-- Common stats for all users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2">Total Employees</h6>
+                        <h2 class="mb-0 display-6">@Model.TotalEmployees</h2>
+                    </div>
+                    <i class="bi bi-people stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Only show pending count to Managers/Admins -->
+    @if (User.IsInRole("Manager") || User.IsInRole("Admin"))
+    {
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-warning text-dark h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-2">Pending Approvals</h6>
+                            <h2 class="mb-0 display-6">@Model.PendingRequests</h2>
+                        </div>
+                        <i class="bi bi-hourglass-split stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Show approved/rejected stats -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2">Approved</h6>
+                        <h2 class="mb-0 display-6">@Model.ApprovedRequests</h2>
+                    </div>
+                    <i class="bi bi-check-circle stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-danger text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2">Rejected</h6>
+                        <h2 class="mb-0 display-6">@Model.RejectedRequests</h2>
+                    </div>
+                    <i class="bi bi-x-circle stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rest of the dashboard content -->
